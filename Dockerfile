@@ -15,7 +15,7 @@ ENV PYTHONDONTWRITEBYTECODE=true \
     # poetry
     POETRY_NO_INTERACTION=true \
     POETRY_VIRTUALENVS_IN_PROJECT=true \
-    POETRY_VERSION=1.8.5 \
+    POETRY_VERSION=2.5.3 \
     POETRY_VIRTUALENVS_CREATE=false \
     POETRY_CACHE_DIR='/var/cache/poetry' \
     POETRY_HOME='/opt/poetry'

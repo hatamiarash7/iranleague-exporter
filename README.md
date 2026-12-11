@@ -88,7 +88,7 @@ The exporter provides the following metrics:
 
 ### Prerequisites
 
-- Python 3.10+
+- Python 3.13+
 - Poetry
 
 ### Setup
