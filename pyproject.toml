@@ -164,3 +164,8 @@ module = [
   "bs4.*",
   "prometheus_client.*",
 ]
+
+[tool.ty.environment]
+python = "./.venv"
+python-platform = "linux"
+python-version = "3.13"
