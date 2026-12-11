@@ -35,7 +35,7 @@ python-slugify = "^9.0.0"
 requests = "^2.32.3"
 toml = "^0.10.2"
 urllib3 = "^2.0.0"
-uvicorn = "^0.54.0"
+uvicorn = "^0.56.0"
 
 [tool.poetry.scripts]
 start = "iranleague_exporter.main:start"
