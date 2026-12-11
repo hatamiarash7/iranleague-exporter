@@ -64,6 +64,7 @@ types-toml = "^0.10.8"
 "Bug Tracker" = "https://github.com/hatamiarash7/iranleague-exporter/issues"
 
 [tool.pytest.ini_options]
+asyncio_default_fixture_loop_scope = "function"
 asyncio_mode = "auto"
 testpaths = ["tests"]
 

@@ -48,7 +48,8 @@ def get_env(key: str, default: str | None = "") -> str | None:
     return value
 
 
-class LogFilter(logging.Filter):
+# The logging.Filter interface only requires overriding filter().
+class LogFilter(logging.Filter):  # pylint: disable=too-few-public-methods
     """Filter to exclude health check and favicon from uvicorn access logs."""
 
     def filter(self, record: logging.LogRecord) -> bool:

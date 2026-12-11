@@ -24,8 +24,6 @@ log: logging.Logger = logging.getLogger("uvicorn.error")
 class CrawlerError(Exception):
     """Custom exception for crawler errors."""
 
-    pass
-
 
 class HTTPError(CrawlerError):
     """HTTP-related errors."""
@@ -43,8 +41,6 @@ class HTTPError(CrawlerError):
 
 class ParseError(CrawlerError):
     """HTML parsing errors."""
-
-    pass
 
 
 def _create_session(config: CrawlerConfig) -> Session:

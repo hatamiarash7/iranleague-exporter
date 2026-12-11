@@ -9,7 +9,7 @@ import sys
 import threading
 from contextlib import asynccontextmanager
 from datetime import UTC, datetime
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, Annotated
 
 import uvicorn
 from fastapi import Depends, FastAPI, HTTPException, status
@@ -33,9 +33,9 @@ if TYPE_CHECKING:
 
 # Application state
 _shutdown_event = asyncio.Event()
-_last_update_time: datetime | None = None
-_last_update_success: bool = False
-_last_error: str | None = None
+_LAST_UPDATE_TIME: datetime | None = None
+_LAST_UPDATE_SUCCESS: bool = False
+_LAST_ERROR: str | None = None
 
 background_tasks: set[asyncio.Task] = set()
 security = HTTPBasic()
@@ -79,7 +79,7 @@ metric_lock = threading.Lock()
 
 
 def verify_credentials(
-    credentials: HTTPBasicCredentials = Depends(security),
+    credentials: Annotated[HTTPBasicCredentials, Depends(security)],
 ) -> str:
     """Verify the provided basic-auth credential.
 
@@ -115,7 +115,7 @@ def verify_credentials(
 
 def update_metrics() -> None:
     """Fetch match data and update the Prometheus metrics."""
-    global _last_update_time, _last_update_success, _last_error
+    global _LAST_UPDATE_TIME, _LAST_UPDATE_SUCCESS, _LAST_ERROR
 
     config: AppConfig = get_config()
     log.info("Updating metrics")
@@ -139,14 +139,14 @@ def update_metrics() -> None:
                     count += 1
 
             # Update meta metrics
-            duration: int | float = (datetime.now(UTC) - start_time).total_seconds()
+            duration = (datetime.now(UTC) - start_time).total_seconds()
             scrape_duration_gauge.set(duration)
             scrape_success_gauge.set(1)
             matches_count_gauge.set(count)
 
-            _last_update_time = datetime.now(UTC)
-            _last_update_success = True
-            _last_error = None
+            _LAST_UPDATE_TIME = datetime.now(UTC)
+            _LAST_UPDATE_SUCCESS = True
+            _LAST_ERROR = None
 
         log.debug("Updated %d metrics in %.2f seconds", count, duration)
 
@@ -154,23 +154,23 @@ def update_metrics() -> None:
         log.error("Crawler error while updating metrics: %s", e)
         with metric_lock:
             scrape_success_gauge.set(0)
-            duration: int | float = (datetime.now(UTC) - start_time).total_seconds()
+            duration = (datetime.now(UTC) - start_time).total_seconds()
             scrape_duration_gauge.set(duration)
 
-        _last_update_time = datetime.now(UTC)
-        _last_update_success = False
-        _last_error = str(e)
+        _LAST_UPDATE_TIME = datetime.now(UTC)
+        _LAST_UPDATE_SUCCESS = False
+        _LAST_ERROR = str(e)
 
     except Exception as e:
-        log.exception("Unexpected error updating metrics: %s", e)
+        log.exception("Unexpected error updating metrics")
         with metric_lock:
             scrape_success_gauge.set(0)
-            duration: int | float = (datetime.now(UTC) - start_time).total_seconds()
+            duration = (datetime.now(UTC) - start_time).total_seconds()
             scrape_duration_gauge.set(duration)
 
-        _last_update_time = datetime.now(UTC)
-        _last_update_success = False
-        _last_error = str(e)
+        _LAST_UPDATE_TIME = datetime.now(UTC)
+        _LAST_UPDATE_SUCCESS = False
+        _LAST_ERROR = str(e)
 
 
 async def periodic_update() -> None:
@@ -263,7 +263,7 @@ app = FastAPI(
 
 
 @app.get("/metrics")
-async def metrics_endpoint(_: str = Depends(verify_credentials)) -> Response:
+async def metrics_endpoint(_: Annotated[str, Depends(verify_credentials)]) -> Response:
     """Expose Prometheus metrics.
 
     Args:
@@ -285,7 +285,7 @@ async def health_endpoint() -> JSONResponse:
     Returns:
         JSON response with health status.
     """
-    is_healthy: bool = _last_update_success or _last_update_time is None
+    is_healthy: bool = _LAST_UPDATE_SUCCESS or _LAST_UPDATE_TIME is None
 
     return JSONResponse(
         status_code=status.HTTP_200_OK
@@ -293,9 +293,9 @@ async def health_endpoint() -> JSONResponse:
         else status.HTTP_503_SERVICE_UNAVAILABLE,
         content={
             "status": "healthy" if is_healthy else "unhealthy",
-            "last_update": _last_update_time.isoformat() if _last_update_time else None,
-            "last_update_success": _last_update_success,
-            "last_error": _last_error,
+            "last_update": _LAST_UPDATE_TIME.isoformat() if _LAST_UPDATE_TIME else None,
+            "last_update_success": _LAST_UPDATE_SUCCESS,
+            "last_error": _LAST_ERROR,
             "version": __version__,
         },
     )
@@ -309,7 +309,7 @@ async def readiness_endpoint() -> JSONResponse:
         JSON response with readiness status.
     """
     # Ready if we've had at least one successful update
-    is_ready: bool = _last_update_success
+    is_ready: bool = _LAST_UPDATE_SUCCESS
 
     return JSONResponse(
         status_code=status.HTTP_200_OK
@@ -317,7 +317,7 @@ async def readiness_endpoint() -> JSONResponse:
         else status.HTTP_503_SERVICE_UNAVAILABLE,
         content={
             "ready": is_ready,
-            "last_update": _last_update_time.isoformat() if _last_update_time else None,
+            "last_update": _LAST_UPDATE_TIME.isoformat() if _LAST_UPDATE_TIME else None,
         },
     )
 

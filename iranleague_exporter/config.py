@@ -4,10 +4,10 @@ from __future__ import annotations
 
 import os
 from dataclasses import dataclass, field
-from enum import Enum
+from enum import StrEnum
 
 
-class LogLevel(str, Enum):
+class LogLevel(StrEnum):
     """Log level enumeration."""
 
     DEBUG = "DEBUG"
@@ -17,7 +17,7 @@ class LogLevel(str, Enum):
     CRITICAL = "CRITICAL"
 
 
-class Language(str, Enum):
+class Language(StrEnum):
     """Language enumeration for team names."""
 
     FA = "FA"
@@ -232,7 +232,7 @@ def _get_language_env(key: str, default: Language) -> Language:
 
 
 # Global configuration instance (loaded lazily)
-_config: AppConfig | None = None
+_CONFIG: AppConfig | None = None
 
 
 def get_config() -> AppConfig:
@@ -241,13 +241,13 @@ def get_config() -> AppConfig:
     Returns:
         AppConfig: Application configuration instance.
     """
-    global _config
-    if _config is None:
-        _config = AppConfig.from_env()
-    return _config
+    global _CONFIG
+    if _CONFIG is None:
+        _CONFIG = AppConfig.from_env()
+    return _CONFIG
 
 
 def reset_config() -> None:
     """Reset the configuration singleton (useful for testing)."""
-    global _config
-    _config = None
+    global _CONFIG
+    _CONFIG = None

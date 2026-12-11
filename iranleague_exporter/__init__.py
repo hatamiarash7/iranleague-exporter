@@ -8,7 +8,7 @@ from typing import Any
 
 import toml
 
-__package_version: str = "unknown"
+_PACKAGE_VERSION: str = "unknown"
 
 
 def get_package_version() -> str:
@@ -17,26 +17,26 @@ def get_package_version() -> str:
     Returns:
         str: The version string.
     """
-    global __package_version
+    global _PACKAGE_VERSION
 
-    if __package_version != "unknown":
-        return __package_version
+    if _PACKAGE_VERSION != "unknown":
+        return _PACKAGE_VERSION
 
     try:
         # Try to get the version of the current package if
         # it is running from a distribution.
-        __package_version = importlib.metadata.version("iranleague_exporter")
+        _PACKAGE_VERSION = importlib.metadata.version("iranleague_exporter")
     except importlib.metadata.PackageNotFoundError:
         # Fall back on getting it from a local pyproject.toml.
         # This works in a development environment where the
         # package has not been installed from a distribution.
         pyproject_toml_file: Path = Path(__file__).parent.parent / "pyproject.toml"
         if pyproject_toml_file.exists() and pyproject_toml_file.is_file():
-            __package_version = toml.load(pyproject_toml_file)["tool"]["poetry"][
+            _PACKAGE_VERSION = toml.load(pyproject_toml_file)["tool"]["poetry"][
                 "version"
             ]
 
-    return __package_version
+    return _PACKAGE_VERSION
 
 
 def __getattr__(name: str) -> Any:
