@@ -27,7 +27,7 @@ version = "1.2.0"
 
 [tool.poetry.dependencies]
 beautifulsoup4 = "^4.12.3"
-fastapi = "^0.162.0"
+fastapi = "^0.167.0"
 jdatetime = "^6.0.0"
 prometheus-client = "^0.26.0"
 python = "^3.13"
@@ -35,7 +35,7 @@ python-slugify = "^9.0.0"
 requests = "^2.32.3"
 toml = "^0.10.2"
 urllib3 = "^2.0.0"
-uvicorn = "^0.54.0"
+uvicorn = "^0.56.0"
 
 [tool.poetry.scripts]
 start = "iranleague_exporter.main:start"
